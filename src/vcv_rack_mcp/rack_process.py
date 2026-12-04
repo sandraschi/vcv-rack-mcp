@@ -81,13 +81,36 @@ async def get_rack_status() -> dict[str, Any]:
     }
 
 
-def write_vcv_file(slug: str, modules: list[dict], cables: list[dict]) -> Path:
-    """Write a valid VCV Rack 2 .vcv JSON file into DEPOT_DIR."""
+def write_vcv_file(
+    slug: str,
+    modules: list[dict],
+    cables: list[dict],
+    include_bridge: bool = True,
+) -> Path:
+    """Write a valid VCV Rack 2 .vcv JSON file into DEPOT_DIR, embedding VCVBridge for live control."""
     settings.DEPOT_DIR.mkdir(parents=True, exist_ok=True)
     patch_path = settings.DEPOT_DIR / f"{slug}.vcv"
+    out_modules = list(modules)
+    if include_bridge and not any(
+        m.get("plugin") == "VCVBridge" and m.get("model") == "VCVBridge" for m in out_modules
+    ):
+        max_id = max((int(m.get("id", 0)) for m in out_modules), default=0)
+        out_modules.append(
+            {
+                "id": max_id + 1,
+                "plugin": "VCVBridge",
+                "model": "VCVBridge",
+                "version": "2.0.0",
+                "params": [],
+                "pos": [0, 1],
+            }
+        )
     payload = {
-        "version": "2.0.0",
-        "modules": modules,
+        "version": "2.6.6",
+        "unsaved": False,
+        "zoom": 1.0,
+        "gridOffset": [0.0, 0.0],
+        "modules": out_modules,
         "cables": cables,
     }
     patch_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -129,14 +152,20 @@ async def stop_rack(force: bool = False) -> dict[str, Any]:
         return {"success": True, "stopped": 0, "message": "VCV Rack is not running"}
 
     if os.name == "nt":
-        cmd = ["taskkill", "/IM", "Rack.exe", "/T"]
-        if force:
-            cmd.append("/F")
-        proc = await asyncio.to_thread(
-            subprocess.run, cmd, capture_output=True, text=True, timeout=10
-        )
-        if proc.returncode != 0 and not force:
-            proc = await asyncio.to_thread(
+        if not force:
+            await asyncio.to_thread(
+                subprocess.run,
+                ["taskkill", "/IM", "Rack.exe"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            for _ in range(8):
+                await asyncio.sleep(0.25)
+                if not await asyncio.to_thread(_list_rack_pids_sync):
+                    break
+        if force or await asyncio.to_thread(_list_rack_pids_sync):
+            await asyncio.to_thread(
                 subprocess.run,
                 ["taskkill", "/IM", "Rack.exe", "/T", "/F"],
                 capture_output=True,
@@ -145,7 +174,7 @@ async def stop_rack(force: bool = False) -> dict[str, Any]:
             )
     else:
         sig = "-9" if force else "-15"
-        proc = await asyncio.to_thread(
+        await asyncio.to_thread(
             subprocess.run, ["pkill", sig, "-x", "Rack"], capture_output=True, text=True, timeout=10
         )
 

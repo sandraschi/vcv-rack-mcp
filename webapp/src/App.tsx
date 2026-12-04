@@ -8,6 +8,7 @@ import { Depot } from "./pages/Depot";
 import { Help } from "./pages/Help";
 import { Jobs } from "./pages/Jobs";
 import { Library } from "./pages/Library";
+import { LiveRack } from "./pages/LiveRack";
 import { Logs } from "./pages/Logs";
 import { Settings } from "./pages/Settings";
 import { Skills } from "./pages/Skills";
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/depot/:patchId" element={<Depot />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/library" element={<Library />} />
+        <Route path="/live" element={<LiveRack />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/tools" element={<Tools />} />
         <Route path="/skills" element={<Skills />} />

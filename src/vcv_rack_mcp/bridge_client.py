@@ -77,3 +77,11 @@ async def bridge_set_param(module_id: int, param_id: int, value: float) -> dict[
     return await _post(
         "/param/set", {"module_id": module_id, "param_id": param_id, "value": value}
     )
+
+
+async def bridge_load_patch(path: str) -> dict[str, Any]:
+    return await _post("/patch/load", {"path": path})
+
+
+async def bridge_save_patch(path: str = "") -> dict[str, Any]:
+    return await _post("/patch/save", {"path": path})

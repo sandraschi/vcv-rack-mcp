@@ -25,8 +25,10 @@ from .bridge_client import (
     bridge_add_cable,
     bridge_add_module,
     bridge_health,
+    bridge_load_patch,
     bridge_remove_cable,
     bridge_remove_module,
+    bridge_save_patch,
     bridge_set_param,
     bridge_state,
 )
@@ -606,6 +608,17 @@ async def vcv_live(
             return {"success": False, "error": "module_id, param_id, and value are required"}
         res = await bridge_set_param(module_id, param_id, value)
         return {"operation": "bridge_set_param", **res}
+
+    if operation == "bridge_load_patch":
+        if not patch_id:
+            return {"success": False, "error": "patch_id (or path) is required"}
+        target = Path(patch_id) if Path(patch_id).exists() else (settings.DEPOT_DIR / f"{patch_id}.vcv")
+        res = await bridge_load_patch(str(target))
+        return {"operation": "bridge_load_patch", **res}
+
+    if operation == "bridge_save_patch":
+        res = await bridge_save_patch(patch_id or "")
+        return {"operation": "bridge_save_patch", **res}
     if operation == "address_map":
         if not patch_id:
             return {"success": False, "error": "patch_id required"}
@@ -629,11 +642,17 @@ async def vcv_live(
             return {"success": False, "error": f"patch {patch_id} not found"}
         raw_map = data.get("osc_address_map", {})
         address_map = json.loads(raw_map) if isinstance(raw_map, str) else (raw_map or {})
+        mods = (
+            json.loads(data["modules_json"])
+            if isinstance(data["modules_json"], str)
+            else data.get("modules_json", [])
+        )
         sheet = generate_performance_sheet(
             name=data["name"],
             persona=data.get("persona", "hybrid"),
             address_map=address_map,
             signal_flow=f"Generated patch '{data['name']}' ({data.get('persona', 'hybrid')})",
+            modules=mods,
         )
         return {
             "success": True,
@@ -1288,6 +1307,17 @@ def build_app():
             )
         )
 
+    async def api_bridge_load_patch(request: Request) -> JSONResponse:
+        b = await request.json()
+        p = b.get("path") or ""
+        if not p and b.get("patch_id"):
+            p = str(settings.DEPOT_DIR / f"{b['patch_id']}.vcv")
+        return JSONResponse(await bridge_load_patch(p))
+
+    async def api_bridge_save_patch(request: Request) -> JSONResponse:
+        b = await request.json()
+        return JSONResponse(await bridge_save_patch(b.get("path", "")))
+
     async def api_capabilities(request: Request) -> JSONResponse:
         tools = sorted({t.name for t in await mcp.list_tools()})
         return JSONResponse(
@@ -1382,6 +1412,8 @@ def build_app():
             Route("/api/bridge/cable/add", endpoint=api_bridge_add_cable, methods=["POST"]),
             Route("/api/bridge/cable/remove", endpoint=api_bridge_remove_cable, methods=["POST"]),
             Route("/api/bridge/param/set", endpoint=api_bridge_set_param, methods=["POST"]),
+            Route("/api/bridge/patch/load", endpoint=api_bridge_load_patch, methods=["POST"]),
+            Route("/api/bridge/patch/save", endpoint=api_bridge_save_patch, methods=["POST"]),
             Route("/api/capabilities", endpoint=api_capabilities),
             Route("/api/shutdown", endpoint=api_shutdown, methods=["POST"]),
         ],

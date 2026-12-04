@@ -1,5 +1,6 @@
 #include "plugin.hpp"
 #include "httplib.h"
+#include <patch.hpp>
 
 #include <atomic>
 #include <cstdlib>
@@ -317,6 +318,55 @@ void startBridgeServer() {
             json_object_set_new(root, "module_id", json_integer(modId));
             json_object_set_new(root, "param_id", json_integer(paramId));
             json_object_set_new(root, "value", json_real(val));
+            return dumpAndFree(root);
+        });
+        res.set_content(body, "application/json");
+    });
+
+    g_server->Post("/patch/load", [](const httplib::Request& req, httplib::Response& res) {
+        json_error_t err;
+        json_t* inJ = json_loads(req.body.c_str(), 0, &err);
+        if (!inJ) {
+            res.set_content(jsonError("Invalid JSON body"), "application/json");
+            return;
+        }
+        const char* p = json_string_value(json_object_get(inJ, "path"));
+        std::string pathStr = p ? p : "";
+        json_decref(inJ);
+        if (pathStr.empty()) {
+            res.set_content(jsonError("path is required"), "application/json");
+            return;
+        }
+        std::string body = dispatchToUi([pathStr]() -> std::string {
+            if (!APP || !APP->patch) return jsonError("Patch manager unavailable");
+            APP->patch->load(pathStr);
+            APP->patch->path = pathStr;
+            json_t* root = json_object();
+            json_object_set_new(root, "success", json_true());
+            json_object_set_new(root, "path", json_string(pathStr.c_str()));
+            return dumpAndFree(root);
+        });
+        res.set_content(body, "application/json");
+    });
+
+    g_server->Post("/patch/save", [](const httplib::Request& req, httplib::Response& res) {
+        json_error_t err;
+        json_t* inJ = json_loads(req.body.c_str(), 0, &err);
+        if (!inJ) {
+            res.set_content(jsonError("Invalid JSON body"), "application/json");
+            return;
+        }
+        const char* p = json_string_value(json_object_get(inJ, "path"));
+        std::string pathStr = p ? p : "";
+        json_decref(inJ);
+        std::string body = dispatchToUi([pathStr]() -> std::string {
+            if (!APP || !APP->patch) return jsonError("Patch manager unavailable");
+            std::string target = pathStr.empty() ? APP->patch->path : pathStr;
+            if (target.empty()) return jsonError("No patch path specified or active");
+            APP->patch->save(target);
+            json_t* root = json_object();
+            json_object_set_new(root, "success", json_true());
+            json_object_set_new(root, "path", json_string(target.c_str()));
             return dumpAndFree(root);
         });
         res.set_content(body, "application/json");
