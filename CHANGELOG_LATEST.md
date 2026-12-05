@@ -6,6 +6,7 @@
 - **VCV Rack 2 auto-detection**: `config.py` now probes `Rack2Free`/`Rack2Pro`/`Rack2` executables, `%LOCALAPPDATA%\Rack2` (instead of hardcoded `Rack2Free`), and `plugins-win-x64` (instead of `plugins`).
 - **`.vcv` file materialization & double-JSON bug**: `vcv_patch` (`create`, `edit`, `import`, `set_module_data`) and `POST /api/patches` now write `<depot>/<slug>.vcv` to disk and pass parsed `list`/`dict` objects to `db.py` (fixing `open_in_rack` 404s).
 - **Rack lifecycle control**: added `rack_process.py` (`get_rack_status`, `launch_rack`, `stop_rack`), `vcv_patch` operations `rack_status`/`rack_start`/`rack_stop`, and REST routes `GET /api/rack/status`, `POST /api/rack/start`, `POST /api/rack/stop`, `POST /api/rack/config`.
+- **stdio transport** (#5): the startup banner's `rich` `Console` writes to stderr; on stdout it corrupted the JSON-RPC stream and MCP clients failed to connect.
 
 ### Added
 - **Full SOTA Webapp (`webapp/src/`)**: replaced monolithic `App.tsx` with `Layout.tsx` (retractable sidebar with top toggle, topbar with Start/Stop Rack, `Ctrl+L` logs modal, theme toggle, footer), Zustand store (`store/app.ts`), and 12 routed pages: Dashboard, Patch Depot (+ Detail), Modules Catalog, VCV Library, Agentic Jobs, Tools Hub, Skills, AI Chat, Apps Hub, Logs, Settings, and Help (5-tab contract).

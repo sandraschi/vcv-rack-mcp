@@ -50,7 +50,7 @@ from .transit_data import build_transit_data, validate_transit_data
 
 setup_logging()
 logger = logging.getLogger(__name__)
-console = Console()
+console = Console(stderr=True)
 
 
 def _log_tool_call(tool_name: str, ok: bool, detail: str = "") -> None:
