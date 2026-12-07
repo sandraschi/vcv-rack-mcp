@@ -14,3 +14,7 @@ reports/
 logs/
 native/target/
 native/gen/
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
