@@ -3,6 +3,7 @@
 ## Unreleased — 2026-11-23 (Webapp SOTA rebuild & VCV Rack 2 launch)
 
 ### Fixed
+- **VCVBridge portable build** (#4): `bridge-plugin/Makefile` defaults `RACK_DIR` to `../../Rack-SDK`, gates the winsock flags on `ARCH_WIN`, and fetches cpp-httplib `v0.69.0` into `dep/include/` (gitignored), so a clean checkout builds without a hand-placed header (verified on macOS arm64).
 - **VCV Rack 2 auto-detection**: `config.py` now probes `Rack2Free`/`Rack2Pro`/`Rack2` executables, `%LOCALAPPDATA%\Rack2` (instead of hardcoded `Rack2Free`), and `plugins-win-x64` (instead of `plugins`).
 - **`.vcv` file materialization & double-JSON bug**: `vcv_patch` (`create`, `edit`, `import`, `set_module_data`) and `POST /api/patches` now write `<depot>/<slug>.vcv` to disk and pass parsed `list`/`dict` objects to `db.py` (fixing `open_in_rack` 404s).
 - **Rack lifecycle control**: added `rack_process.py` (`get_rack_status`, `launch_rack`, `stop_rack`), `vcv_patch` operations `rack_status`/`rack_start`/`rack_stop`, and REST routes `GET /api/rack/status`, `POST /api/rack/start`, `POST /api/rack/stop`, `POST /api/rack/config`.
