@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx"],"version":"5.6.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/layout.tsx","./src/pages/apps.tsx","./src/pages/catalog.tsx","./src/pages/chat.tsx","./src/pages/dashboard.tsx","./src/pages/depot.tsx","./src/pages/help.tsx","./src/pages/jobs.tsx","./src/pages/library.tsx","./src/pages/liverack.tsx","./src/pages/logs.tsx","./src/pages/settings.tsx","./src/pages/skills.tsx","./src/pages/tools.tsx","./src/store/app.ts"],"version":"5.6.3"}
