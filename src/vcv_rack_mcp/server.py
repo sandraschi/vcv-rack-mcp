@@ -839,7 +839,7 @@ async def hub_status() -> dict:
         "success": True,
         "message": "hub status ok",
         "server": "vcv-rack-mcp",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "catalog_size": len(catalog),
         "rack_installed": rack_ok,
         "rack_path": str(settings.RACK_EXE) if rack_ok else "not found",
@@ -920,7 +920,7 @@ def build_app():
             {
                 "success": True,
                 "server": "vcv-rack-mcp",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "catalog_size": len(catalog),
                 "rack_installed": rack["rack_installed"],
                 "rack_path": rack["rack_exe"] if rack["rack_installed"] else "not found",
@@ -950,7 +950,7 @@ def build_app():
             {
                 "success": True,
                 "server": "vcv-rack-mcp",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "kpis": {
                     "catalog_size": len(catalog),
                     "patches_count": len(patches),
@@ -1324,7 +1324,7 @@ def build_app():
             {
                 "success": True,
                 "server": "vcv-rack-mcp",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "tools": tools,
                 "routes": [
                     "/health",

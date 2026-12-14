@@ -1,5 +1,20 @@
 # CHANGELOG_LATEST — vcv-rack-mcp
 
+## v0.2.0 — 2026-12-14 (Live VCVBridge control, Live Rack UI, portable build)
+
+### Added
+- **`VCVBridge` C++ Rack 2 plugin (`bridge-plugin/`)**: localhost HTTP/JSON-RPC bridge on port `11265` (GUI + headless `-h` dual dispatch) supporting `/health`, `/state`, `/module/add`, `/module/remove`, `/cable/add`, `/cable/remove`, `/param/set`, `/patch/load`, and `/patch/save`. Shipped as `VCVBridge-2.0.0-win-x64.vcvplugin` alongside `vcv-rack-mcp-v0.2.0.mcpb`.
+- **Live Rack MCP & REST bridge (`bridge_client.py`)**: wired `bridge_health`, `bridge_state`, `bridge_add_module`, `bridge_remove_module`, `bridge_add_cable`, `bridge_remove_cable`, `bridge_set_param`, `bridge_load_patch`, and `bridge_save_patch` into `vcv_live` and `/api/bridge/*`.
+- **Webapp Live Rack page (`/live`, `LiveRack.tsx`)**: inspect live Rack 2 modules/cables, spawn/remove modules, patch cables, and sweep parameters in real time.
+- **Auto-embedded `VCVBridge`**: `write_vcv_file()` writes Rack `2.6.6` JSON and embeds `VCVBridge/VCVBridge` automatically so generated patches open live-controllable.
+
+### Fixed
+- **Portable `VCVBridge` build** (PR #6): build `VCVBridge` cleanly from a fresh checkout on any platform.
+- **Stdio JSON-RPC safety** (PR #7): route startup banner to `stderr` under stdio transport so MCP framing stays clean.
+- **`performance_sheet` bug**: pass `modules` to `generate_performance_sheet()` in `vcv_live`.
+- **Graceful Rack shutdown**: `stop_rack()` attempts graceful `taskkill` with 2s wait before `/F`.
+- **Repo hygiene**: stopped tracking `*.bak*` backup files and updated `.gitignore`.
+
 ## Unreleased — 2026-11-23 (Webapp SOTA rebuild & VCV Rack 2 launch)
 
 ### Fixed

@@ -141,7 +141,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {!collapsed && (
               <div className="truncate">
                 <div className="text-sm font-bold text-slate-100 truncate">VCV Rack MCP</div>
-                <div className="text-[11px] text-slate-400">v0.1.0</div>
+                <div className="text-[11px] text-slate-400">v0.2.0</div>
               </div>
             )}
           </div>

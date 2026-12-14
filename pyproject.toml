@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vcv-rack-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server for VCV Rack 2 — generative patch authorship from natural language"
 authors = [{name = "Sandra Schipal", email = "sandraschipal@gmail.com"}]
 maintainers = [{name = "Sandra Schipal", email = "sandraschipal@gmail.com"}]

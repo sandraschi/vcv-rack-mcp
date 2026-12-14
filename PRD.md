@@ -1,7 +1,7 @@
 # PRD — vcv-rack-mcp
 
-**Version:** 0.2 (implemented & released v0.1.0; live C++ bridge scaffolded)
-**Date:** 2026-11-23 (initial 2026-07-12)
+**Version:** 0.2 (released v0.2.0 with compiled VCVBridge plugin & Live Rack UI)
+**Date:** 2026-12-14 (initial 2026-07-12)
 **Author:** Sandra + Claude (Fable 5)
 **Executor:** DeepSeek V4 via OpenCode (or any fleet coding agent)
 **Fleet doc:** `D:\Dev\repos\mcp-central-docs\architecture\FLEET_GAP_ANALYSIS_2026-07.md` §12.2
